@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Inventario PRO</title>
+
+<style>
+body { 
+  font-family: Arial, sans-serif; 
+  margin: 20px; 
+  background-color: #f5f5f5;
+}
+
+button { 
+  padding: 8px 12px; 
+  margin: 5px; 
+  cursor: pointer;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  transition: 0.3s;
+}
+
+button:hover {
+  background-color: #45a049;
+}
+
+button.delete-btn {
+  background-color: #f44336;
+  padding: 4px 8px;
+  margin: 2px;
+}
+
+button.delete-btn:hover {
+  background-color: #da190b;
+}
+
+button.edit-btn {
+  background-color: #2196F3;
+}
+
+button.edit-btn:hover {
+  background-color: #0b7dda;
+}
+
+table { 
+  border-collapse: collapse; 
+  width: 100%; 
+  margin-top: 20px;
+  background: white;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+th, td { 
+  border: 1px solid #ddd; 
+  padding: 8px; 
+  font-size: 12px;
+  text-align: left;
+}
+
+th { 
+  background: #333; 
+  color: white;
+  font-weight: bold;
+}
+
+.filter-row th {
+  background: #f9f9f9;
+  padding: 4px;
+}
+
+.filter-input {
+  width: 100%;
+  padding: 6px;
+  font-size: 12px;
+  border: 1px solid #ddd;
+  border-radius: 3px;
+  box-sizing: border-box;
+}
+
+.filter-input:focus {
+  outline: none;
+  border-color: #4CAF50;
+  background-color: #fffbe6;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.5);
+  overflow: auto;
+  z-index: 1;
+}
+
+.modal-content {
+  background: white;
+  padding: 20px;
+  margin: 3% auto;
+  width: 600px;
+  border-radius: 10px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+input {
+  display: block;
+  margin: 5px 0;
+  padding: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+input:focus {
+  outline: none;
+  border-color: #4CAF50;
+  background-color: #fffbe6;
+}
+
+h4 {
+  margin-top: 15px;
+  background: #f2f2f2;
+  padding: 8px;
+  border-radius: 4px;
+}
+
+.table-container {
+  overflow-x: auto;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.info-stats {
+  display: flex;
+  gap: 20px;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+
+.stat-box {
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  min-width: 150px;
+}
+
+.stat-box h3 {
+  margin: 0;
+  color: #4CAF50;
+  font-size: 24px;
+}
+
+.stat-box p {
+  margin: 5px 0 0 0;
+  color: #666;
+  font-size: 12px;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 5px;
+}
+
+h2 {
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.buttons-container {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+button.clear-btn {
+  background-color: #FF9800;
+}
+
+button.clear-btn:hover {
+  background-color: #e68900;
+}
+</style>
+</head>
+
+<body>
+
+<h2>💻 Inventario de Laptops PRO</h2>
+
+<div class="buttons-container">
+  <button onclick="abrirModal()">➕ Agregar Laptop</button>
+  <button class="clear-btn" onclick="limpiarFiltros()">🔄 Limpiar Filtros</button>
+</div>
+
+<div class="info-stats">
+  <div class="stat-box">
+    <h3 id="totalEquipos">0</h3>
+    <p>Total de Equipos</p>
+  </div>
+  <div class="stat-box">
+    <h3 id="equiposFiltrados">0</h3>
+    <p>Equipos Mostrados</p>
+  </div>
+</div>
+
+<div class="table-container">
+<table>
+<thead>
+
+<tr>
+<th colspan="5">💻 INVENTARIO</th>
+<th colspan="4">📋 GENERALES</th>
+<th colspan="4">💾 DISCO</th>
+<th colspan="4">🧠 RAM</th>
+<th colspan="2">⚙️ CPU</th>
+<th colspan="3">🎮 GPU</th>
+<th colspan="1">🖥️ SO</th>
+<th colspan="6">⏳ VIDA</th>
+<th colspan="5">💰 FACTURACIÓN</th>
+<th colspan="1">🔧 ACC</th>
+</tr>
+
+<tr>
+<th>ID</th><th>Responsable</th><th>Estado</th><th>Equipo</th><th>Ubicación</th>
+<th>Tipo</th><th>Marca</th><th>Modelo</th><th>Serial</th>
+<th>Almacen</th><th>Tipo</th><th>Capacidad</th><th>Externo</th>
+<th>Tipo RAM</th><th>RAM</th><th>Frecuencia</th><th>Expandible</th>
+<th>CPU</th><th>Velocidad</th>
+<th>GPU Tipo</th><th>GPU Modelo</th><th>Memoria</th>
+<th>Windows</th>
+<th>Compra</th><th>Actual</th><th>Años</th><th>Vida</th><th>Físico</th><th>Comentarios</th>
+<th>Proveedor</th><th>Precio</th><th>IVA</th><th>Total</th>
+<th>Acciones</th>
+</tr>
+
+<tr class="filter-row">
+<th><input type="text" class="filter-input" id="filtro-id" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-responsable" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-estado" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-nombre" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-ubicacion" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-tipoEquipo" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-marca" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-modelo" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-serial" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-almacenamiento" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-tipoAlmacen" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-capacidad" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-externo" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-tipoRam" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-ram" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-frecuencia" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-expandible" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-cpuTipo" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-cpuVelocidad" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-gpuTipo" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-gpuModelo" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-gpuMemoria" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-windows" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-compra" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-actual" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-tiempo" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-vidaEstado" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-fisico" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-comentarios" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-proveedor" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-precio" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-iva" placeholder="Buscar..."></th>
+<th><input type="text" class="filter-input" id="filtro-total" placeholder="Buscar..."></th>
+<th></th>
+</tr>
+
+</thead>
+
+<tbody id="tabla"></tbody>
+</table>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+<div class="modal-content">
+
+<h3 id="modalTitulo">Nuevo Equipo</h3>
+
+<input id="id" placeholder="ID">
+<input id="responsable" placeholder="Responsable">
+<input id="estado" placeholder="Estado (ej: Activo, Inactivo)">
+<input id="nombre" placeholder="Nombre equipo">
+<input id="ubicacion" placeholder="Ubicación">
+<input id="tipoEquipo" placeholder="Tipo equipo (ej: Laptop, Desktop)">
+
+<h4>📋 Generales</h4>
+<input id="marca" placeholder="Marca">
+<input id="modelo" placeholder="Modelo">
+<input id="serial" placeholder="Serial">
+
+<h4>💾 Disco</h4>
+<input id="almacenamiento" placeholder="Almacenamiento">
+<input id="tipoAlmacen" placeholder="Tipo (ej: SSD, HDD)">
+<input id="capacidad" placeholder="Capacidad (ej: 256GB, 512GB)">
+<input id="externo" placeholder="Externo (Si/No)">
+
+<h4>🧠 RAM</h4>
+<input id="tipoRam" placeholder="Tipo RAM (ej: DDR4, DDR5)">
+<input id="ram" placeholder="RAM (ej: 8GB, 16GB)">
+<input id="frecuencia" placeholder="Frecuencia (ej: 3200MHz)">
+<input id="expandible" placeholder="Expandible (Si/No)">
+
+<h4>⚙️ CPU</h4>
+<input id="cpuTipo" placeholder="Tipo (ej: Intel i7, AMD Ryzen)">
+<input id="cpuVelocidad" placeholder="Velocidad (ej: 3.5GHz)">
+
+<h4>🎮 GPU</h4>
+<input id="gpuTipo" placeholder="Tipo (ej: Integrada, Dedicada)">
+<input id="gpuModelo" placeholder="Modelo (ej: RTX 3060)">
+<input id="gpuMemoria" placeholder="Memoria (ej: 6GB)">
+
+<h4>🖥️ Sistema</h4>
+<input id="windows" placeholder="Windows (ej: Windows 11 Pro)">
+
+<h4>⏳ Vida útil</h4>
+<label>Fecha de Compra:</label>
+<input type="date" id="compra">
+<label>Fecha Actual:</label>
+<input type="date" id="actual">
+<input id="tiempo" placeholder="Años de uso">
+<input id="vidaEstado" placeholder="Estado de vida (ej: Bueno, Regular)">
+<input id="fisico" placeholder="Estado físico (ej: Perfecto, Con detalles)">
+<input id="comentarios" placeholder="Comentarios">
+
+<h4>💰 Facturación</h4>
+<input id="proveedor" placeholder="Proveedor">
+<input id="precio" placeholder="Precio">
+<input id="iva" placeholder="IVA (%)">
+<input id="total" placeholder="Total">
+
+<button onclick="guardar()">💾 Guardar</button>
+<button onclick="cerrarModal()">❌ Cerrar</button>
+
+</div>
+</div>
+
+<script>
+let inventario = JSON.parse(localStorage.getItem("inventario")) || [];
+let editandoIndex = null;
+let filtrosActivos = {};
+
+// Campos para filtrar
+const campos = [
+  'id', 'responsable', 'estado', 'nombre', 'ubicacion', 'tipoEquipo',
+  'marca', 'modelo', 'serial', 'almacenamiento', 'tipoAlmacen', 'capacidad',
+  'externo', 'tipoRam', 'ram', 'frecuencia', 'expandible', 'cpuTipo',
+  'cpuVelocidad', 'gpuTipo', 'gpuModelo', 'gpuMemoria', 'windows',
+  'compra', 'actual', 'tiempo', 'vidaEstado', 'fisico', 'comentarios',
+  'proveedor', 'precio', 'iva', 'total'
+];
+
+// Agregar event listeners a los filtros
+function configurarFiltros() {
+  campos.forEach(campo => {
+    const input = document.getElementById(`filtro-${campo}`);
+    if (input) {
+      input.addEventListener('keyup', function() {
+        filtrosActivos[campo] = this.value.toLowerCase();
+        mostrar();
+      });
+    }
+  });
+}
+
+function limpiarFiltros() {
+  filtrosActivos = {};
+  campos.forEach(campo => {
+    const input = document.getElementById(`filtro-${campo}`);
+    if (input) {
+      input.value = '';
+    }
+  });
+  mostrar();
+}
+
+function aplicarFiltros(datos) {
+  return datos.filter(item => {
+    for (let campo in filtrosActivos) {
+      if (filtrosActivos[campo] !== '') {
+        const valor = String(item[campo] || '').toLowerCase();
+        if (!valor.includes(filtrosActivos[campo])) {
+          return false;
+        }
+      }
+    }
+    return true;
+  });
+}
+
+function mostrar() {
+  let tabla = document.getElementById("tabla");
+  tabla.innerHTML = "";
+
+  let datosFiltrados = aplicarFiltros(inventario);
+  
+  // Actualizar estadísticas
+  document.getElementById('totalEquipos').textContent = inventario.length;
+  document.getElementById('equiposFiltrados').textContent = datosFiltrados.length;
+
+  datosFiltrados.forEach((item, i) => {
+    // Encontrar el índice real en el array original
+    let indiceReal = inventario.indexOf(item);
+    
+    tabla.innerHTML += `
+      <tr>
+        <td>${item.id || ''}</td>
+        <td>${item.responsable || ''}</td>
+        <td>${item.estado || ''}</td>
+        <td>${item.nombre || ''}</td>
+        <td>${item.ubicacion || ''}</td>
+        <td>${item.tipoEquipo || ''}</td>
+
+        <td>${item.marca || ''}</td>
+        <td>${item.modelo || ''}</td>
+        <td>${item.serial || ''}</td>
+
+        <td>${item.almacenamiento || ''}</td>
+        <td>${item.tipoAlmacen || ''}</td>
+        <td>${item.capacidad || ''}</td>
+        <td>${item.externo || ''}</td>
+
+        <td>${item.tipoRam || ''}</td>
+        <td>${item.ram || ''}</td>
+        <td>${item.frecuencia || ''}</td>
+        <td>${item.expandible || ''}</td>
+
+        <td>${item.cpuTipo || ''}</td>
+        <td>${item.cpuVelocidad || ''}</td>
+
+        <td>${item.gpuTipo || ''}</td>
+        <td>${item.gpuModelo || ''}</td>
+        <td>${item.gpuMemoria || ''}</td>
+
+        <td>${item.windows || ''}</td>
+
+        <td>${item.compra || ''}</td>
+        <td>${item.actual || ''}</td>
+        <td>${item.tiempo || ''}</td>
+        <td>${item.vidaEstado || ''}</td>
+        <td>${item.fisico || ''}</td>
+        <td>${item.comentarios || ''}</td>
+
+        <td>${item.proveedor || ''}</td>
+        <td>${item.precio || ''}</td>
+        <td>${item.iva || ''}</td>
+        <td>${item.total || ''}</td>
+
+        <td>
+          <div class="action-buttons">
+            <button class="edit-btn" onclick="editar(${indiceReal})">✏️</button>
+            <button class="delete-btn" onclick="eliminar(${indiceReal})">❌</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+function abrirModal() {
+  document.getElementById("modalTitulo").textContent = editandoIndex !== null ? "Editar Equipo" : "Nuevo Equipo";
+  document.getElementById("modal").style.display = "block";
+}
+
+function cerrarModal() {
+  document.getElementById("modal").style.display = "none";
+  limpiarFormulario();
+  editandoIndex = null;
+}
+
+function limpiarFormulario() {
+  campos.forEach(campo => {
+    const input = document.getElementById(campo);
+    if (input) {
+      input.value = '';
+    }
+  });
+}
+
+function guardar() {
+  let data = {};
+  campos.forEach(campo => {
+    const input = document.getElementById(campo);
+    if (input) {
+      data[campo] = input.value;
+    }
+  });
+
+  if (!data.id.trim()) {
+    alert("⚠️ El ID es obligatorio");
+    return;
+  }
+
+  if (editandoIndex !== null) {
+    inventario[editandoIndex] = data;
+    editandoIndex = null;
+  } else {
+    inventario.push(data);
+  }
+
+  localStorage.setItem("inventario", JSON.stringify(inventario));
+  cerrarModal();
+  mostrar();
+}
+
+function eliminar(i) {
+  if (confirm("¿Está seguro de que desea eliminar este registro?")) {
+    inventario.splice(i, 1);
+    localStorage.setItem("inventario", JSON.stringify(inventario));
+    mostrar();
+  }
+}
+
+function editar(i) {
+  let item = inventario[i];
+  editandoIndex = i;
+
+  campos.forEach(campo => {
+    const input = document.getElementById(campo);
+    if (input && item[campo]) {
+      input.value = item[campo];
+    }
+  });
+
+  abrirModal();
+}
+
+// Inicializar
+configurarFiltros();
+mostrar();
+</script>
+
+</body>
+</html>
